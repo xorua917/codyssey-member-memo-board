@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_memos.html" import feedback, memo_category, sharing_label %}
+
+{% block title %}{{ memo.title }} · 메모 공유함{% endblock %}
+
+{% block content %}
+  <div class="reading-width">
+    <a class="back-link" href="{{ url_for('memo_list') }}"><span aria-hidden="true">←</span> 메모 목록</a>
+    {{ feedback(notice) }}
+    <article class="sheet memo-sheet">
+      <header class="sheet-heading">
+        <div class="memo-kicker">
+          {{ memo_category(memo.category) }}
+          {{ sharing_label(memo.state) }}
+          <dl class="memo-identity"><dt>메모 번호</dt><dd>{{ memo.id }}</dd></dl>
+        </div>
+        <h1>{{ memo.title }}</h1>
+        <dl class="memo-participants">
+          <div><dt>작성자</dt><dd>{{ memo.author_name }}</dd></div>
+          <div><dt>게시판</dt><dd><a href="{{ url_for('memo_list') }}?board={{ memo.board_slug }}">{{ memo.board_title }}</a></dd></div>
+        </dl>
+        <dl class="memo-metadata">
+          <div><dt>작성일 (UTC)</dt><dd><time datetime="{{ memo.created_at.isoformat() }}Z">{{ memo.created_at.strftime('%Y.%m.%d %H:%M:%S') }}</time></dd></div>
+          <div><dt>수정일 (UTC)</dt><dd><time datetime="{{ memo.updated_at.isoformat() }}Z">{{ memo.updated_at.strftime('%Y.%m.%d %H:%M:%S') }}</time></dd></div>
+        </dl>
+      </header>
+      <p class="memo-body">{{ memo.body }}</p>
+      {% if viewer.id == memo.author_id %}
+        <div class="actions sheet-actions">
+          <form method="post" action="{{ url_for('memo_withdraw' if memo.state == 'shared' else 'memo_share', memo_id=memo.id) }}">
+            {% include "_csrf.html" %}
+            <button class="button {{ 'button-secondary' if memo.state == 'shared' else 'button-primary' }}" type="submit">
+              {{ '공유 중지' if memo.state == 'shared' else '회원에게 공유' }}
+            </button>
+          </form>
+          <a class="button button-secondary" href="{{ url_for('memo_edit', memo_id=memo.id) }}">수정</a>
+          <a class="button button-danger-outline" href="{{ url_for('memo_delete_form', memo_id=memo.id) }}">삭제</a>
+        </div>
+      {% endif %}
+    </article>
+  </div>
+{% endblock %}

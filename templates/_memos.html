@@ -1,0 +1,37 @@
+{% macro memo_category(name) %}
+  <span class="category" data-category="{{ name }}">{{ name }}</span>
+{% endmacro %}
+
+{% macro sharing_label(state) %}
+  <span class="sharing-state" data-state="{{ state }}">{{ '회원 공유' if state == 'shared' else '나만 보기' }}</span>
+{% endmacro %}
+
+{% macro memo_cards(memos) %}
+  <ul class="memo-grid">
+    {% for memo in memos %}
+      <li>
+        <a class="memo-card" href="{{ url_for('memo_detail', memo_id=memo.id) }}" aria-labelledby="memo-title-{{ memo.id }}">
+          <div class="card-meta">
+            {{ sharing_label(memo.state) }}
+            <time datetime="{{ memo.updated_at.isoformat() }}Z">{{ memo.updated_at.strftime('%Y.%m.%d') }}</time>
+          </div>
+          <h3 id="memo-title-{{ memo.id }}">{{ memo.title }}</h3>
+          <p class="card-byline">{{ memo.board_title }} · {{ memo.author_name }}</p>
+          <p class="card-preview">{{ memo.body | truncate(128, true, '…', 0) }}</p>
+          <span class="card-arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+
+{% macro empty_memos() %}
+  <div class="empty-state">
+    <p>저장한 메모가 아직 없어요.</p>
+    <a class="button button-secondary" href="{{ url_for('memo_new') }}">첫 메모 작성 <span aria-hidden="true">→</span></a>
+  </div>
+{% endmacro %}
+
+{% macro feedback(notice) %}
+  {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+{% endmacro %}

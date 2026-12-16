@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_memos.html" import feedback %}
+{% set signing_up = page == "signup" %}
+{% set heading = "회원가입" if signing_up else "로그인" %}
+{% set errors = errors or {} %}
+
+{% block title %}{{ heading }} · 메모 공유함{% endblock %}
+
+{% block content %}
+  <section class="auth-layout" aria-labelledby="account-title">
+    <div class="page-heading">
+      <h1 id="account-title">{{ heading }}</h1>
+      <p>{% if signing_up %}메모를 작성하고 함께 읽을 계정을 만드세요.{% else %}내 메모와 회원이 공유한 기록을 열어보세요.{% endif %}</p>
+    </div>
+    <div>
+      {{ feedback(notice) }}
+      {% if error %}<p class="error-banner" role="alert">{{ error }}</p>{% endif %}
+      {% if errors %}<p class="error-banner" role="alert">표시된 항목을 확인해 주세요.</p>{% endif %}
+      <form class="sheet account-form" method="post" action="{{ url_for('signup' if signing_up else 'login') }}">
+        {% include "_csrf.html" %}
+        <div class="field">
+          <div class="field-heading"><label for="username">ID</label>
+            {% if signing_up %}<p class="field-hint" id="username-hint">영문, 숫자, 밑줄 3~32자</p>{% endif %}
+          </div>
+          <input id="username" name="username" type="text" value="{{ username | default('') }}" required maxlength="32"
+                 autocomplete="username" autocapitalize="none" spellcheck="false"
+                 {% if signing_up %}aria-describedby="username-hint{% if errors.username %} username-error{% endif %}"{% endif %}
+                 {% if errors.username %}aria-invalid="true"{% endif %}>
+          {% if errors.username %}<p class="field-error" id="username-error">{{ errors.username }}</p>{% endif %}
+        </div>
+        {% if signing_up %}<div class="field">
+          <div class="field-heading"><label for="display_name">표시 이름</label></div>
+          <input id="display_name" name="display_name" type="text" value="{{ display_name | default('') }}" required
+                 maxlength="32" autocomplete="nickname"
+                 {% if errors.display_name %}aria-describedby="display-name-error" aria-invalid="true"{% endif %}>
+          {% if errors.display_name %}<p class="field-error" id="display-name-error">{{ errors.display_name }}</p>{% endif %}
+        </div>{% endif %}
+        <div class="field">
+          <div class="field-heading"><label for="password">비밀번호</label>
+            {% if signing_up %}<p class="field-hint" id="password-hint">{{ password_min }}~{{ password_max }}자</p>{% endif %}
+          </div>
+          <input id="password" name="password" type="password" required maxlength="{{ password_max }}"
+                 autocomplete="{{ 'new-password' if signing_up else 'current-password' }}"
+                 {% if signing_up %}minlength="{{ password_min }}" aria-describedby="password-hint{% if errors.password %} password-error{% endif %}"{% endif %}
+                 {% if errors.password %}aria-invalid="true"{% endif %}>
+          {% if errors.password %}<p class="field-error" id="password-error">{{ errors.password }}</p>{% endif %}
+        </div>
+        <div class="actions sheet-actions">
+          <button class="button button-primary" type="submit">{{ heading }}</button>
+          {% if signing_up %}
+            <a class="text-link" href="{{ url_for('login_form') }}">이미 계정이 있어요</a>
+          {% else %}
+            <a class="text-link" href="{{ url_for('signup_form') }}">새 계정 만들기</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

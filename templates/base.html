@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f3eb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151e19">
+  <title>{% block title %}메모 공유함{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 이동</a>
+  <header class="masthead">
+    <nav class="shell topbar{% if viewer %} signed-in{% endif %}" aria-label="주 메뉴">
+      <a class="wordmark" href="{{ url_for('home') }}"{% if page == 'home' %} aria-current="page"{% endif %}>
+        <span class="brand-mark" aria-hidden="true"></span>메모 공유함
+      </a>
+      <div class="nav-group">
+        {% if viewer %}
+          <span class="nav-user" title="{{ viewer.display_name }}">{{ viewer.display_name }}님</span>
+          <a class="nav-link" href="{{ url_for('memo_list') }}"{% if page == 'list' %} aria-current="page"{% endif %}>메모 목록</a>
+          <a class="button button-small button-primary" href="{{ url_for('memo_new') }}"{% if page == 'new' %} aria-current="page"{% endif %}>
+            <span aria-hidden="true">+</span> 새 메모
+          </a>
+          <form method="post" action="{{ url_for('logout') }}">
+            {% include "_csrf.html" %}
+            <button class="nav-link nav-button" type="submit">로그아웃</button>
+          </form>
+        {% else %}
+          <a class="nav-link" href="{{ url_for('signup_form') }}"{% if page == 'signup' %} aria-current="page"{% endif %}>회원가입</a>
+          <a class="button button-small button-primary" href="{{ url_for('login_form') }}"{% if page == 'login' %} aria-current="page"{% endif %}>로그인</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+  <main id="main" class="shell main-content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

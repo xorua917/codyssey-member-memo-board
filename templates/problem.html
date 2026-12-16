@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} · 메모 공유함{% endblock %}
+
+{% block content %}
+  <section class="sheet confirm-sheet reading-width prompt-width">
+    <h1>{{ title }}</h1>
+    <p>{{ guidance }}</p>
+    <div class="actions sheet-actions">
+      {% if viewer %}
+        <a class="button button-primary" href="{{ url_for('memo_list') }}">메모 목록으로</a>
+      {% else %}
+        <a class="button button-primary" href="{{ url_for('login_form') }}">로그인 화면으로</a>
+        <a class="button button-secondary" href="{{ url_for('home') }}">홈으로</a>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_memos.html" import memo_cards, empty_memos, feedback with context %}
+
+{% block title %}메모 목록 · 메모 공유함{% endblock %}
+
+{% block content %}
+  <div class="page-heading">
+    <h1>메모 목록</h1>
+    <p>내 메모와 다른 회원이 공유한 기록을 볼 수 있습니다.</p>
+  </div>
+  {{ feedback(notice) }}
+  <form class="sheet filter-sheet" method="get" action="{{ url_for('memo_list') }}" role="search" aria-label="메모 검색">
+    <div class="filter-query">
+      <label for="q">제목 검색</label>
+      <input id="q" name="q" type="search" value="{{ query }}" placeholder="제목에 포함된 단어" autocomplete="off" maxlength="80">
+    </div>
+    <div>
+      <label for="board-filter">게시판</label>
+      <select id="board-filter" name="board">
+        <option value="">전체 게시판</option>
+        {% for board in boards %}<option value="{{ board.slug }}"{% if selected == board.slug %} selected{% endif %}>{{ board.title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="scope">보기 범위</label>
+      <select id="scope" name="scope">
+        <option value="">전체 보기</option>
+        <option value="mine"{% if mine %} selected{% endif %}>내 메모</option>
+      </select>
+    </div>
+    <button class="button button-primary" type="submit">검색</button>
+  </form>
+  <section aria-labelledby="results-title">
+    <div class="section-heading ruled-heading">
+      <h2 id="results-title">{% if query or selected %}검색 결과{% elif mine %}내 메모{% else %}전체 메모{% endif %} <span class="count">{{ memos | length }}개</span></h2>
+      {% if (query or selected or mine) and memos %}<a class="text-link" href="{{ url_for('memo_list') }}">검색 지우기</a>{% endif %}
+    </div>
+    {% if memos %}
+      {{ memo_cards(memos) }}
+    {% elif query or selected or mine %}
+      <div class="empty-state">
+        <p>{% if query %}「{{ query }}」가 제목에 포함된 메모가 없습니다.{% else %}선택한 조건의 메모가 없습니다.{% endif %}</p>
+        <a class="button button-secondary" href="{{ url_for('memo_list') }}">검색 지우기</a>
+      </div>
+    {% else %}
+      {{ empty_memos() }}
+    {% endif %}
+  </section>
+{% endblock %}

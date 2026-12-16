@@ -1,0 +1,1 @@
+"""Memo board domain behavior."""

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_memos.html" import memo_cards, empty_memos with context %}
+
+{% block content %}
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">메모를 쓰고<br>함께 읽으세요.</h1>
+      <p>학습 기록과 아이디어를 적어 두세요. 공유한 메모는 로그인한 회원끼리 읽을 수 있어요.</p>
+      <div class="actions hero-actions">
+        {% if viewer %}
+          <a class="button button-primary" href="{{ url_for('memo_new') }}"><span aria-hidden="true">+</span> 메모 작성</a>
+          <a class="button button-secondary" href="{{ url_for('memo_list') }}">메모 목록 보기 <span aria-hidden="true">→</span></a>
+        {% else %}
+          <a class="button button-primary" href="{{ url_for('login_form') }}">로그인 <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="{{ url_for('signup_form') }}">회원가입</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img class="hero-image" src="{{ url_for('static', path='images/notebook.webp') }}" width="1280" height="853"
+           alt="햇빛이 드는 책상 위에 펼쳐진 노트와 녹색 펜" fetchpriority="high">
+    </div>
+  </section>
+
+  {% if viewer %}<section class="recent" aria-labelledby="recent-title">
+    <div class="section-heading ruled-heading">
+      <h2 id="recent-title">최근 메모</h2>
+      {% if memos %}<a class="text-link" href="{{ url_for('memo_list') }}">전체 보기 <span aria-hidden="true">→</span></a>{% endif %}
+    </div>
+    {% if memos %}
+      {{ memo_cards(memos) }}
+    {% else %}
+      {{ empty_memos() }}
+    {% endif %}
+  </section>{% endif %}
+{% endblock %}
