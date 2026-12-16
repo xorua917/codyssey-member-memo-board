@@ -11,7 +11,6 @@
       <header class="sheet-heading">
         <div class="memo-kicker">
           {{ memo_category(memo.category) }}
-          {{ sharing_label(memo.state) }}
           <dl class="memo-identity"><dt>메모 번호</dt><dd>{{ memo.id }}</dd></dl>
         </div>
         <h1>{{ memo.title }}</h1>
@@ -19,24 +18,43 @@
           <div><dt>작성자</dt><dd>{{ memo.author_name }}</dd></div>
           <div><dt>게시판</dt><dd><a href="{{ url_for('memo_list') }}?board={{ memo.board_slug }}">{{ memo.board_title }}</a></dd></div>
         </dl>
-        <dl class="memo-metadata">
-          <div><dt>작성일 (UTC)</dt><dd><time datetime="{{ memo.created_at.isoformat() }}Z">{{ memo.created_at.strftime('%Y.%m.%d %H:%M:%S') }}</time></dd></div>
-          <div><dt>수정일 (UTC)</dt><dd><time datetime="{{ memo.updated_at.isoformat() }}Z">{{ memo.updated_at.strftime('%Y.%m.%d %H:%M:%S') }}</time></dd></div>
-        </dl>
       </header>
-      <p class="memo-body">{{ memo.body }}</p>
-      {% if viewer.id == memo.author_id %}
-        <div class="actions sheet-actions">
+
+      <section class="sharing-panel" data-visibility="{{ memo.state }}" aria-labelledby="sharing-title">
+        <div>
+          <div class="sharing-heading">
+            <h2 id="sharing-title">공유 범위</h2>
+            {{ sharing_label(memo.state) }}
+          </div>
+          {% if memo.state == 'shared' %}
+            <p>로그인한 회원의 목록에 표시됩니다.</p>
+          {% else %}
+            <p>작성자만 이 메모를 볼 수 있습니다.</p>
+          {% endif %}
+        </div>
+        {% if viewer.id == memo.author_id %}
           <form method="post" action="{{ url_for('memo_withdraw' if memo.state == 'shared' else 'memo_share', memo_id=memo.id) }}">
             {% include "_csrf.html" %}
             <button class="button {{ 'button-secondary' if memo.state == 'shared' else 'button-primary' }}" type="submit">
               {{ '공유 중지' if memo.state == 'shared' else '회원에게 공유' }}
             </button>
           </form>
-          <a class="button button-secondary" href="{{ url_for('memo_edit', memo_id=memo.id) }}">수정</a>
-          <a class="button button-danger-outline" href="{{ url_for('memo_delete_form', memo_id=memo.id) }}">삭제</a>
-        </div>
-      {% endif %}
+        {% endif %}
+      </section>
+
+      <p class="memo-body">{{ memo.body }}</p>
+      <footer class="memo-footer">
+        <dl class="memo-metadata">
+          <div><dt>작성일 (UTC)</dt><dd><time datetime="{{ memo.created_at.isoformat() }}Z">{{ memo.created_at.strftime('%Y.%m.%d %H:%M:%S') }}</time></dd></div>
+          <div><dt>수정일 (UTC)</dt><dd><time datetime="{{ memo.updated_at.isoformat() }}Z">{{ memo.updated_at.strftime('%Y.%m.%d %H:%M:%S') }}</time></dd></div>
+        </dl>
+        {% if viewer.id == memo.author_id %}
+          <div class="actions">
+            <a class="button button-secondary" href="{{ url_for('memo_edit', memo_id=memo.id) }}">수정</a>
+            <a class="button button-danger-outline" href="{{ url_for('memo_delete_form', memo_id=memo.id) }}">삭제</a>
+          </div>
+        {% endif %}
+      </footer>
     </article>
   </div>
 {% endblock %}

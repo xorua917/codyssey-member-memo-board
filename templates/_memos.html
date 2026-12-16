@@ -10,14 +10,15 @@
   <ul class="memo-grid">
     {% for memo in memos %}
       <li>
-        <a class="memo-card" href="{{ url_for('memo_detail', memo_id=memo.id) }}" aria-labelledby="memo-title-{{ memo.id }}">
+        <a class="memo-card" data-visibility="{{ memo.state }}"
+           href="{{ url_for('memo_detail', memo_id=memo.id) }}" aria-labelledby="memo-title-{{ memo.id }}">
           <div class="card-meta">
             {{ sharing_label(memo.state) }}
             <time datetime="{{ memo.updated_at.isoformat() }}Z">{{ memo.updated_at.strftime('%Y.%m.%d') }}</time>
           </div>
           <h3 id="memo-title-{{ memo.id }}">{{ memo.title }}</h3>
-          <p class="card-byline">{{ memo.board_title }} · {{ memo.author_name }}</p>
           <p class="card-preview">{{ memo.body | truncate(128, true, '…', 0) }}</p>
+          <p class="card-byline">{{ memo.board_title }} · {{ memo.author_name }}</p>
           <span class="card-arrow" aria-hidden="true">→</span>
         </a>
       </li>
