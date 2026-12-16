@@ -13,6 +13,7 @@ from app.services.memos import BODY_LIMIT, CATEGORIES, TITLE_LIMIT, InvalidMemo,
 from app.views import redirect, render
 
 public_router = APIRouter(default_response_class=HTMLResponse)
+# Reject unauthenticated requests to every memo route before it reads or changes a memo.
 router = APIRouter(default_response_class=HTMLResponse, dependencies=[Depends(require_member)])
 DETAIL_NOTICES = {
     "created": "메모를 저장했습니다.",

@@ -133,6 +133,7 @@ class MemoService:
         self.repository.delete(self._require_memo(memo_id, member, owner=True))
 
     def change_sharing(self, memo_id: int, member: Member, *, share: bool) -> None:
+        """Enforce the same ownership and sharing transition rules for every caller."""
         self._require_memo(memo_id, member, owner=True)
         expected, target = ("draft", "shared") if share else ("shared", "draft")
         if not self.repository.transition(memo_id, member.id, expected, target, utc_now()):

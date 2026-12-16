@@ -10,7 +10,7 @@
   <section class="auth-layout" aria-labelledby="account-title">
     <div class="page-heading">
       <h1 id="account-title">{{ heading }}</h1>
-      <p>{% if signing_up %}메모를 작성하고 함께 읽을 계정을 만드세요.{% else %}내 메모와 회원이 공유한 기록을 열어보세요.{% endif %}</p>
+      <p>{% if signing_up %}메모를 작성하고 함께 읽을 계정을 만드세요.{% else %}메모를 읽거나 작성하려면 로그인해 주세요.{% endif %}</p>
     </div>
     <div>
       {{ feedback(notice) }}

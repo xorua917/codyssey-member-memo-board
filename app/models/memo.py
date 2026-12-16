@@ -30,5 +30,6 @@ class Memo(Base):
     state: Mapped[str] = mapped_column(String(8), default="draft")
     author_id: Mapped[int] = mapped_column(ForeignKey("members.id", ondelete="RESTRICT"), index=True)
     board_id: Mapped[int] = mapped_column(ForeignKey("boards.id", ondelete="RESTRICT"), index=True)
+    # Expose the related objects for author attribution and board grouping, with inverse collections.
     author: Mapped[Member] = relationship(back_populates="memos")
     board: Mapped[Board] = relationship(back_populates="memos")

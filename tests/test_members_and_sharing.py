@@ -52,7 +52,9 @@ class MembersAndSharingTests(unittest.TestCase):
         self.assertIn("로그인", home.body)
         self.assertIn("회원가입", home.body)
         self.assertNotIn("메모 목록", home.body)
-        self.assertEqual(self.guest.request("/login").status, 200)
+        login = self.guest.request("/login")
+        self.assertEqual(login.status, 200)
+        self.assertIn("메모를 읽거나 작성하려면 로그인해 주세요.", login.body)
         self.assertEqual(self.guest.request("/signup").status, 200)
         for path in ("/memos", "/memos/new", "/memos/1", "/memos/1/edit", "/memos/1/delete"):
             with self.subTest(path=path, method="GET"):
