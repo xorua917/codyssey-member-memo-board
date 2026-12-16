@@ -35,7 +35,7 @@ python3 -m venv .venv
 | 작성자 · 미나 | `demo_mina` | `mina-demo-2026` |
 | 읽는 회원 · 준 | `demo_jun` | `jun-demo-2026` |
 
-`app.seed_demo`는 등록된 계정을 유지합니다. [환경과 저장 위치](docs/engineering.md#실행-환경)
+`app.seed_demo`로 두 계정을 준비한 뒤 서버를 시작합니다. 로그인 화면에서 위 계정으로 접속해 아래 순서대로 공유를 확인할 수 있습니다. 시드 명령을 다시 실행하면 등록된 계정을 재사용합니다. [환경과 저장 위치](docs/engineering.md#실행-환경)
 
 ## 두 계정으로 확인
 
@@ -62,6 +62,8 @@ python3 -m venv .venv
 
 비로그인 요청은 보호 경로에서 `303 /login`으로 이동합니다. 다른 회원의 비공개 메모에는 404, 공유 메모를 변경하려는 요청에는 403을 반환합니다. 저장·수정·삭제·공유의 성공 응답은 303으로 목록 또는 상세를 다시 조회하게 합니다.
 
+로그아웃한 상태에서 브라우저로 `http://127.0.0.1:8000/memos/1/edit`를 직접 열면 로그인 화면으로 이동합니다. 로그인하면 상단에 **메모 목록**, **새 메모**, **로그아웃**이 나타납니다. 공유 메모 상세의 변경 버튼은 작성자에게 표시됩니다. [인증과 화면 흐름](docs/engineering.md#로그인부터-로그아웃까지)
+
 ## 구조
 
 이전 메모 보관함의 SQLAlchemy 세션과 저장소, Jinja2 화면, 메모 작성·수정·삭제 흐름을 기반으로 확장했습니다. [기반 프로젝트 커밋](https://github.com/xorua917/codyssey-memo-board/tree/23453e9aa8dd59ea8fe23f49c26fddd48bb32ad3)
@@ -72,6 +74,8 @@ python3 -m venv .venv
 - **실행 환경** · Python 3.10.11과 3.12.14에서 테스트했습니다. 3.12에서는 FastAPI 0.168.1, Uvicorn 0.57.0, SQLAlchemy 2.0.59, Jinja2 3.1.6, python-multipart 0.0.34를 사용했습니다. [의존성](requirements.txt)
 
 [요청 흐름, ERD, 부모 삭제 정책, SQLite 직접 조회](docs/engineering.md)
+
+[양방향 연관관계의 주의점](docs/engineering.md#양방향-연관관계의-주의점) · [역할 기반 권한 확장](docs/engineering.md#역할-기반-권한-확장) · [SSR에서 JSON API로 전환](docs/engineering.md#ssr에서-json-api로-전환) · [세션과 JWT 비교](docs/engineering.md#세션과-jwt-비교)
 
 ## 보너스 과제
 
